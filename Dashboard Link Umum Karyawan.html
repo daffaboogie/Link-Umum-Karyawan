@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Link Karyawan</title>
+<style>
+  :root {
+    --navy: #1B2E4B;
+    --accent: #3B82F6;
+    --accent-light: #EFF6FF;
+    --accent-dark: #1D4ED8;
+    --surface: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --danger: #EF4444;
+    --danger-light: #FEF2F2;
+    --danger-dark: #DC2626;
+    --success: #10B981;
+    --warning-light: #FFFBEB;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--surface); color: var(--text-primary); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+
+  .header { background: var(--navy); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .header-brand { display: flex; align-items: center; gap: 10px; color: #fff; }
+  .header-brand span { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .header-brand small { font-size: 11px; opacity: .5; margin-left: 2px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 7px 14px; border-radius: var(--radius-sm); border: none; cursor: pointer; text-decoration: none; transition: background .15s, transform .1s; white-space: nowrap; }
+  .btn:active { transform: scale(0.97); }
+  .btn-ghost { background: rgba(255,255,255,.1); color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.15); }
+  .btn-ghost:hover { background: rgba(255,255,255,.18); color: #fff; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-danger { background: var(--danger-light); color: var(--danger-dark); border: 1px solid #FECACA; }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text-secondary); border: 1px solid var(--border-strong); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm { font-size: 12px; padding: 5px 10px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SETUP PAGE */
+  .setup-wrap { max-width: 560px; margin: 60px auto; padding: 0 20px; }
+  .setup-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 32px; }
+  .setup-card h2 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .setup-card .sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
+  .steps { counter-reset: step; margin-bottom: 24px; }
+  .step { display: flex; gap: 14px; margin-bottom: 20px; }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-light); color: var(--accent-dark); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-body { flex: 1; }
+  .step-body strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .step-body p { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+  .step-body a { color: var(--accent); }
+  .step-body code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 11px; font-family: monospace; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; }
+  .field input { width: 100%; padding: 9px 12px; font-size: 13px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-primary); outline: none; transition: border-color .15s; font-family: monospace; }
+  .field input:focus { border-color: var(--accent); }
+  .field .hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .setup-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .err-setup { font-size: 12px; color: var(--danger); margin-bottom: 10px; display: none; }
+  .err-setup.show { display: block; }
+
+  /* PUBLIC */
+  .pub-wrap { max-width: 900px; margin: 0 auto; padding: 28px 20px; }
+  .pub-intro { margin-bottom: 20px; }
+  .pub-intro h2 { font-size: 18px; font-weight: 600; }
+  .pub-intro p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+  .search-bar { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 9px 14px; margin-bottom: 18px; }
+  .search-bar input { border: none; background: none; font-size: 14px; color: var(--text-primary); width: 100%; outline: none; }
+  .search-bar input::placeholder { color: var(--text-muted); }
+  .link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .link-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; transition: border-color .15s, box-shadow .15s; }
+  .link-card:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(59,130,246,.1); }
+  .link-card-name { font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.35; }
+  .btn-open { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 8px; border-radius: var(--radius-sm); background: var(--accent-light); color: var(--accent-dark); border: 1px solid #BFDBFE; text-decoration: none; transition: background .15s, color .15s, transform .1s; }
+  .btn-open:hover { background: var(--accent); color: #fff; }
+  .btn-open:active { transform: scale(0.97); }
+  .empty-state { grid-column: 1/-1; text-align: center; padding: 40px 20px; color: var(--text-muted); }
+  .empty-state svg { opacity: .25; margin-bottom: 10px; }
+  .pub-footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); text-align: center; }
+
+  /* LOADING */
+  .loading { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 13px; padding: 20px 0; }
+  .spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* MODAL LOGIN */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--card); border-radius: 14px; padding: 28px; width: 340px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+  .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+  .err-msg { font-size: 12px; color: var(--danger); margin-top: -8px; margin-bottom: 8px; display: none; }
+  .err-msg.show { display: block; }
+
+  /* ADMIN */
+  .admin-wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px; }
+  .admin-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 10px; }
+  .admin-topbar h2 { font-size: 18px; font-weight: 600; }
+  .admin-topbar p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+  .badge-admin { background: var(--warning-light); color: #92400E; border: 1px solid #FDE68A; }
+  .add-form { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 20px; }
+  .add-form h4 { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+  .form-row .field { margin: 0; }
+  .form-row .btn { height: 38px; }
+  .table-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .table-head { display: grid; grid-template-columns: 36px 1fr 1fr 80px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .table-head span { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+  .table-row { display: grid; grid-template-columns: 36px 1fr 1fr 80px; padding: 12px 16px; border-bottom: 1px solid var(--border); align-items: center; transition: background .1s; }
+  .table-row:last-child { border-bottom: none; }
+  .table-row:hover { background: var(--surface); }
+  .table-row .num { font-size: 12px; color: var(--text-muted); }
+  .table-row .tname { font-size: 13px; font-weight: 500; }
+  .table-row .turl { font-size: 12px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+  .table-row .tact { display: flex; justify-content: flex-end; }
+  .no-data { padding: 32px; text-align: center; color: var(--text-muted); font-size: 13px; }
+  .sync-status { font-size: 11px; color: var(--text-muted); margin-top: 10px; text-align: right; }
+  .sync-status.ok { color: var(--success); }
+  .sync-status.err { color: var(--danger); }
+
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: var(--radius-sm); z-index: 300; opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .table-head, .table-row { grid-template-columns: 28px 1fr 80px; }
+    .table-head span:nth-child(3), .table-row .turl { display: none; }
+    .link-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    <span>Link Karyawan <small>GA</small></span>
+  </div>
+  <div id="header-actions">
+    <button class="btn btn-ghost btn-sm" onclick="showLogin()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Admin
+    </button>
+  </div>
+</header>
+
+<!-- SETUP PAGE -->
+<div id="page-setup" class="page active">
+  <div class="setup-wrap">
+    <div class="setup-card">
+      <h2>Pengaturan Awal</h2>
+      <p class="sub">Dashboard ini membutuhkan tempat penyimpanan link secara online agar semua karyawan melihat data yang sama. Ikuti langkah berikut — hanya perlu dilakukan sekali.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Buat akun gratis di JSONBin.io</strong>
+            <p>Buka <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> → klik <strong>Sign Up</strong> → daftar dengan email (gratis).</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Salin API Key</strong>
+            <p>Setelah login, buka menu <strong>API Keys</strong> di dashboard → salin <strong>Secret Access Key</strong> (diawali <code>$2b$</code>).</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Tempel di bawah dan klik Simpan</strong>
+            <p>Konfigurasi tersimpan di browser admin. Karyawan tidak perlu setup apapun.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>API Key JSONBin</label>
+        <input type="password" id="setup-apikey" placeholder="$2b$10$...">
+        <div class="hint">API Key hanya tersimpan di browser admin, tidak dibagikan ke karyawan.</div>
+      </div>
+      <div class="field">
+        <label>Password Admin Dashboard</label>
+        <input type="password" id="setup-password" placeholder="Buat password untuk halaman admin">
+        <div class="hint">Password ini dipakai untuk login ke halaman admin nanti.</div>
+      </div>
+
+      <div class="err-setup" id="setup-err"></div>
+      <div class="setup-actions">
+        <button class="btn btn-primary" onclick="doSetup()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Simpan & Mulai
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PUBLIC PAGE -->
+<div id="page-public" class="page">
+  <div class="pub-wrap">
+    <div class="pub-intro">
+      <h2>Link Penting Karyawan</h2>
+      <p>Klik tombol <strong>Buka</strong> untuk langsung mengakses link yang dibutuhkan.</p>
+    </div>
+    <div class="search-bar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search-input" placeholder="Cari nama link..." oninput="filterLinks()">
+    </div>
+    <div id="pub-loading" class="loading"><div class="spinner"></div> Memuat link...</div>
+    <div class="link-grid" id="link-grid" style="display:none"></div>
+    <div class="pub-footer">Dikelola oleh tim <strong>General Affairs</strong> &nbsp;·&nbsp; Untuk penambahan link hubungi GA</div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="page-admin" class="page">
+  <div class="admin-wrap">
+    <div class="admin-topbar">
+      <div>
+        <h2>Kelola Link <span class="badge badge-admin">Admin</span></h2>
+        <p>Tambah atau hapus link yang tampil di halaman karyawan.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-outline btn-sm" onclick="goPublic()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Lihat sebagai karyawan
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="logout()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <div class="add-form">
+      <h4>Tambah Link Baru</h4>
+      <div class="form-row">
+        <div class="field">
+          <label>Nama Link</label>
+          <input type="text" id="inp-nama" placeholder="contoh: Absensi Online">
+        </div>
+        <div class="field">
+          <label>URL / Tautan</label>
+          <input type="url" id="inp-url" placeholder="https://...">
+        </div>
+        <button class="btn btn-primary" onclick="addLink()" id="btn-add">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah
+        </button>
+      </div>
+      <div class="sync-status" id="sync-status"></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-head">
+        <span>#</span><span>Nama Link</span><span>URL</span><span></span>
+      </div>
+      <div id="admin-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal">
+    <h3>Masuk sebagai Admin</h3>
+    <p>Masukkan password untuk mengelola link.</p>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="pw-input" placeholder="Password admin" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="err-msg" id="pw-err">Password salah. Coba lagi.</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeLogin()">Batal</button>
+      <button class="btn btn-primary" onclick="doLogin()">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG KEYS ────────────────────────────────────────────────
+const CFG_KEY   = 'ga_dash_cfg';
+const BIN_URL   = 'https://api.jsonbin.io/v3/b';
+
+let cfg = {};
+let cachedLinks = [];
+let isAdmin = false;
+
+function loadCfg() {
+  try { cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { cfg = {}; }
+}
+
+function saveCfg() {
+  localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+}
+
+// ── JSONBIN API ────────────────────────────────────────────────
+async function fetchLinks() {
+  const r = await fetch(`${BIN_URL}/${cfg.binId}/latest`, {
+    headers: { 'X-Master-Key': cfg.apiKey }
+  });
+  if (!r.ok) throw new Error('Gagal mengambil data');
+  const d = await r.json();
+  return d.record.links || [];
+}
+
+async function pushLinks(links) {
+  const r = await fetch(`${BIN_URL}/${cfg.binId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Master-Key': cfg.apiKey },
+    body: JSON.stringify({ links })
+  });
+  if (!r.ok) throw new Error('Gagal menyimpan data');
+}
+
+async function createBin(apiKey) {
+  const r = await fetch(BIN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Master-Key': apiKey, 'X-Bin-Name': 'ga-links', 'X-Bin-Private': 'false' },
+    body: JSON.stringify({ links: [] })
+  });
+  if (!r.ok) throw new Error('API Key tidak valid atau koneksi gagal');
+  const d = await r.json();
+  return d.metadata.id;
+}
+
+// ── SETUP ──────────────────────────────────────────────────────
+async function doSetup() {
+  const apiKey = document.getElementById('setup-apikey').value.trim();
+  const password = document.getElementById('setup-password').value.trim();
+  const errEl = document.getElementById('setup-err');
+  errEl.classList.remove('show');
+
+  if (!apiKey || !password) {
+    errEl.textContent = 'API Key dan password wajib diisi.';
+    errEl.classList.add('show'); return;
+  }
+
+  const btn = document.querySelector('#page-setup .btn-primary');
+  btn.textContent = 'Menghubungkan...'; btn.disabled = true;
+
+  try {
+    const binId = await createBin(apiKey);
+    cfg = { apiKey, binId, password };
+    saveCfg();
+    showToast('Berhasil! Dashboard siap digunakan.');
+    startApp();
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.classList.add('show');
+    btn.textContent = 'Simpan & Mulai'; btn.disabled = false;
+  }
+}
+
+// ── APP START ──────────────────────────────────────────────────
+function startApp() {
+  show('page-public');
+  loadPublic();
+}
+
+async function loadPublic() {
+  document.getElementById('pub-loading').style.display = 'flex';
+  document.getElementById('link-grid').style.display = 'none';
+  try {
+    cachedLinks = await fetchLinks();
+  } catch {
+    cachedLinks = [];
+  }
+  document.getElementById('pub-loading').style.display = 'none';
+  document.getElementById('link-grid').style.display = 'grid';
+  renderPublic();
+}
+
+// ── RENDER PUBLIC ──────────────────────────────────────────────
+function renderPublic(filter = '') {
+  const data = cachedLinks.filter(l => l.nama.toLowerCase().includes(filter.toLowerCase()));
+  const grid = document.getElementById('link-grid');
+  if (!data.length) {
+    grid.innerHTML = `<div class="empty-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <p>${filter ? 'Link tidak ditemukan.' : 'Belum ada link.<br>Admin GA belum menambahkan link apapun.'}</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = data.map(l => `
+    <div class="link-card">
+      <div class="link-card-name">${esc(l.nama)}</div>
+      <a class="btn-open" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Buka
+      </a>
+    </div>`).join('');
+}
+
+function filterLinks() {
+  renderPublic(document.getElementById('search-input').value);
+}
+
+// ── RENDER ADMIN ───────────────────────────────────────────────
+function renderAdmin() {
+  const list = document.getElementById('admin-list');
+  if (!cachedLinks.length) {
+    list.innerHTML = '<div class="no-data">Belum ada link. Tambahkan di atas.</div>'; return;
+  }
+  list.innerHTML = cachedLinks.map((l, i) => `
+    <div class="table-row">
+      <span class="num">${i+1}</span>
+      <span class="tname">${esc(l.nama)}</span>
+      <span class="turl">${esc(l.url)}</span>
+      <span class="tact"><button class="btn btn-danger btn-sm" onclick="delLink(${i})">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4h6v2"/></svg>
+        Hapus</button></span>
+    </div>`).join('');
+}
+
+// ── ACTIONS ────────────────────────────────────────────────────
+async function addLink() {
+  const nama = document.getElementById('inp-nama').value.trim();
+  const url  = document.getElementById('inp-url').value.trim();
+  if (!nama || !url) { showToast('Nama dan URL wajib diisi.'); return; }
+  if (!url.startsWith('http')) { showToast('URL harus diawali https://'); return; }
+
+  setSyncStatus('Menyimpan...', '');
+  const btn = document.getElementById('btn-add');
+  btn.disabled = true;
+
+  try {
+    cachedLinks.push({ nama, url });
+    await pushLinks(cachedLinks);
+    document.getElementById('inp-nama').value = '';
+    document.getElementById('inp-url').value = '';
+    renderAdmin();
+    setSyncStatus('Tersimpan & tersinkron ✓', 'ok');
+    showToast('Link berhasil ditambahkan.');
+  } catch {
+    cachedLinks.pop();
+    setSyncStatus('Gagal menyimpan. Coba lagi.', 'err');
+    showToast('Gagal menyimpan. Periksa koneksi.');
+  }
+  btn.disabled = false;
+}
+
+async function delLink(i) {
+  if (!confirm('Hapus link ini?')) return;
+  const removed = cachedLinks.splice(i, 1);
+  setSyncStatus('Menyimpan...', '');
+  try {
+    await pushLinks(cachedLinks);
+    renderAdmin();
+    setSyncStatus('Tersimpan & tersinkron ✓', 'ok');
+    showToast('Link dihapus.');
+  } catch {
+    cachedLinks.splice(i, 0, ...removed);
+    setSyncStatus('Gagal menghapus. Coba lagi.', 'err');
+    showToast('Gagal menghapus.');
+  }
+}
+
+function setSyncStatus(msg, cls) {
+  const el = document.getElementById('sync-status');
+  el.textContent = msg;
+  el.className = 'sync-status ' + cls;
+}
+
+// ── AUTH ───────────────────────────────────────────────────────
+function showLogin() {
+  document.getElementById('login-modal').classList.add('show');
+  setTimeout(() => document.getElementById('pw-input').focus(), 50);
+}
+function closeLogin() {
+  document.getElementById('login-modal').classList.remove('show');
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-err').classList.remove('show');
+}
+async function doLogin() {
+  const pw = document.getElementById('pw-input').value;
+  if (pw === cfg.password) {
+    isAdmin = true; closeLogin();
+    document.getElementById('header-actions').innerHTML = `
+      <span style="font-size:12px;color:rgba(255,255,255,.5)">Mode Admin</span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Keluar</button>`;
+    show('page-admin');
+    cachedLinks = await fetchLinks();
+    renderAdmin();
+  } else {
+    document.getElementById('pw-err').classList.add('show');
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+function logout() {
+  isAdmin = false;
+  document.getElementById('header-actions').innerHTML = `
+    <button class="btn btn-ghost btn-sm" onclick="showLogin()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Admin</button>`;
+  goPublic();
+}
+function goPublic() {
+  show('page-public');
+  loadPublic();
+}
+
+// ── UTILS ──────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+loadCfg();
+if (cfg.binId && cfg.apiKey) { startApp(); }
+// else stays on setup page
+</script>
+</body>
+</html>
